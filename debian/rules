@@ -2,6 +2,22 @@
 %:
 	dh $@
 
+override_dh_auto_clean:
+	-dh_auto_clean
+
+execute_before_dh_auto_build:
+        # These are generated with gperf, but regenerated for DFSG reasons here
+	make generate-signals.c
+	make generate-mount_flags.c
+	# upstream ships prebuilt manpages, regenerate them
+	rm -f *.1
+	make generate-man
+
 override_dh_auto_install:
 	dh_auto_install --destdir=debian/tmp
 	-$(RM) debian/tmp/usr/lib/*/*.la
+
+execute_after_dh_gencontrol:
+        # ensure we are linking against libyajl, and not building the embedded copy
+	grep -q yajl debian/crun.substvars
+
